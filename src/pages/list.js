@@ -1,4 +1,4 @@
-// 找陪病員：篩選列＋陪病員卡片列表
+// 找陪診師：篩選列＋陪診師卡片列表
 import { COMPANIONS, HOSPITALS, DEPTS, LANGS, SLOTS, PACKAGES } from '../data.js';
 import { icon, avatar, ratingLine, nt, esc, credit, isFree, addDays, iso, W, fd, parse } from '../ui.js';
 import { S } from '../store.js';
@@ -36,7 +36,7 @@ export function render({ query: q }) {
   const pkg = PACKAGES[q.pkg] ? q.pkg : 'h3';
   const active = ['hosp', 'dept', 'lang', 'price', 'slot', 'date', 'q', 'fav'].filter(k => q[k]).length;
   return '<section class="listhead"><div class="wrap">'
-    + '<h1>找陪病員</h1><p class="mut">所有陪病員都是通過實名驗證與平台培訓的醫學院在學生。</p>'
+    + '<h1>找陪診師</h1><p class="mut">所有陪診師都是通過實名驗證與平台培訓的醫學院在學生。</p>'
     + '<div class="filters">'
     + '<form class="kw" data-submit="kw">' + icon('search') + '<input name="q" placeholder="搜尋姓名、科系、專長，例如：台語、輪椅" value="' + esc(q.q || '') + '"></form>'
     + sel('hosp', '醫院', HOSPITALS.map(h => [h, h]), q.hosp)
@@ -49,11 +49,11 @@ export function render({ query: q }) {
     + (active ? '<button class="linkbtn" data-act="clearFilters">清除篩選</button>' : '')
     + '</div></div></section>'
     + '<section class="wrap results">'
-    + '<div class="resbar"><span><b>' + list.length + '</b> 位陪病員符合條件' + (q.date ? '・' + fd(q.date) + ' 有空' : '') + '</span>'
+    + '<div class="resbar"><span><b>' + list.length + '</b> 位陪診師符合條件' + (q.date ? '・' + fd(q.date) + ' 有空' : '') + '</span>'
     + '<label class="sortsel">價格顯示<select data-change="filter" data-k="pkg">' + Object.entries(PACKAGES).map(([k, p]) => '<option value="' + k + '"' + (k === pkg ? ' selected' : '') + '>' + p.name + '</option>').join('') + '</select></label>'
     + '<label class="sortsel">排序<select data-change="filter" data-k="sort">' + Object.entries(SORTS).map(([k, l]) => '<option value="' + k + '"' + (k === (q.sort || 'rec') ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></label></div>'
-    + (list.length ? list.map(c => card(c, pkg, q)).join('') : '<div class="empty"><b>沒有符合條件的陪病員</b><p>試試放寬條件，或改用「平台指派」讓有空的陪病員接單。</p><button class="btn ghost" data-act="clearFilters">清除篩選</button></div>')
-    + '<div class="assign"><div><b>不想自己挑？</b><p class="mut">選「平台指派」，以標準價 NT$800／小時，由該時段有空的陪病員接單，通常 30 分鐘內確認。</p></div><a class="btn ghost" href="#/book/auto">平台指派預約</a></div>'
+    + (list.length ? list.map(c => card(c, pkg, q)).join('') : '<div class="empty"><b>沒有符合條件的陪診師</b><p>試試放寬條件，或改用「平台指派」讓有空的陪診師接單。</p><button class="btn ghost" data-act="clearFilters">清除篩選</button></div>')
+    + '<div class="assign"><div><b>不想自己挑？</b><p class="mut">選「平台指派」，以標準價 NT$800／小時，由該時段有空的陪診師接單，通常 30 分鐘內確認。</p></div><a class="btn ghost" href="#/book/auto">平台指派預約</a></div>'
     + '</section>';
 }
 

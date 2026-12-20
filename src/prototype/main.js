@@ -1,5 +1,5 @@
 // CareBridge 陪診媒合 App：互動原型
-// 三個視角（家屬端、陪病員端、平台後台）都在這個檔案裡。
+// 三個視角（家屬端、陪診師端、平台後台）都在這個檔案裡。
 // 示範資料存在瀏覽器的 localStorage，不會傳到任何伺服器。
 import './style.css';
 
@@ -24,7 +24,7 @@ const PKG = {
   ask: { name: '代問診', hours: 2, icon: 'chat', off: true, desc: '長輩不到場、代向醫師說明病情', inc: [] }
 };
 const NOTINC = ['接送交通', '醫療判斷或建議', '代簽重大醫療同意書', '換藥、抽痰等侵入性照護'];
-const ST = { open: ['待接單', 'amber'], pending: ['待確認', 'amber'], accepted: ['待服務', 'jade'], met: ['服務中', 'jade'], visiting: ['服務中', 'jade'], pharmacy: ['服務中', 'jade'], reported: ['待評價', 'ink'], done: ['已完成', 'muted'], declined: ['陪病員婉拒', 'rose'], cancelled: ['已取消', 'muted'] };
+const ST = { open: ['待接單', 'amber'], pending: ['待確認', 'amber'], accepted: ['待服務', 'jade'], met: ['服務中', 'jade'], visiting: ['服務中', 'jade'], pharmacy: ['服務中', 'jade'], reported: ['待評價', 'ink'], done: ['已完成', 'muted'], declined: ['陪診師婉拒', 'rose'], cancelled: ['已取消', 'muted'] };
 const RF = [['doc', '醫師主要判斷'], ['med', '用藥是否調整'], ['watch', '回家需觀察的症狀'], ['early', '何時需提前就醫'], ['next', '下次回診日期'], ['prep', '檢查前注意事項']];
 const RF_R = [['items', '取得的報告／項目'], ['handover', '交付方式'], ['note', '備註']];
 const REQ = { doc: 1, med: 1, next: 1, items: 1, handover: 1 };
@@ -36,7 +36,7 @@ const QUIZ = [
   ['候診時長輩突然胸痛、冒冷汗，第一步是？', ['立即通知院內醫護人員', '先打給家屬問意見', '扶長輩去藥局'], 0],
   ['家屬說：「下次直接轉帳給你比較便宜。」你應該？', ['答應，雙方都省錢', '婉拒，所有交易都須透過平台', '收一半就好'], 1]
 ];
-const TESTI = [['張小姐・女兒', '媽媽第一次做胃鏡很緊張，陪病員一路解釋流程，報告也幫忙問得很清楚。', 5], ['劉先生・兒子', '人在新竹上班，看完診半小時就收到紀錄，連要空腹幾小時都寫了。', 5]];
+const TESTI = [['張小姐・女兒', '媽媽第一次做胃鏡很緊張，陪診師一路解釋流程，報告也幫忙問得很清楚。', 5], ['劉先生・兒子', '人在新竹上班，看完診半小時就收到紀錄，連要空腹幾小時都寫了。', 5]];
 const nt = n => 'NT$' + Math.round(n).toLocaleString('en-US');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const clock = () => { const d = new Date(); return '今天 ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); };
@@ -116,8 +116,8 @@ const chip = st => '<span class="chip ' + ST[st][1] + '">' + ST[st][0] + '</span
 const byDate = (a, b) => (a.date + a.slot).localeCompare(b.date + b.slot);
 const flowOf = o => [o.assign === 'platform' ? 'open' : 'pending'].concat(o.pkg === 'report' ? ['accepted', 'met', 'reported', 'done'] : ['accepted', 'met', 'visiting', 'pharmacy', 'reported', 'done']);
 const LBL = o => o.pkg === 'report'
-  ? { open: '已付款，平台媒合中', pending: '已付款，等待陪病員確認', accepted: '陪病員已接單', met: '已到院，前往櫃台', reported: '報告已回傳', done: '已評價・平台撥款' }
-  : { open: '已付款，平台媒合中', pending: '已付款，等待陪病員確認', accepted: '陪病員已接單', met: '醫院現場會合', visiting: '陪同看診中', pharmacy: '領藥・確認下次回診', reported: '看診紀錄已回傳', done: '已評價・平台撥款' };
+  ? { open: '已付款，平台媒合中', pending: '已付款，等待陪診師確認', accepted: '陪診師已接單', met: '已到院，前往櫃台', reported: '報告已回傳', done: '已評價・平台撥款' }
+  : { open: '已付款，平台媒合中', pending: '已付款，等待陪診師確認', accepted: '陪診師已接單', met: '醫院現場會合', visiting: '陪同看診中', pharmacy: '領藥・確認下次回診', reported: '看診紀錄已回傳', done: '已評價・平台撥款' };
 const fieldsOf = o => o.pkg === 'report' ? RF_R : RF;
 const ACTIVE = ['accepted', 'met', 'visiting', 'pharmacy'];
 let toastMsg = '', modal = null, resetArm = false;
@@ -142,9 +142,9 @@ function orderRow(o, who) {
 function recordHTML(o) {
   const p = pt(o), c = comp(o.compId);
   return '<article class="record"><header><b>' + (o.pkg === 'report' ? '代取報告回報' : '看診紀錄') + '</b><small>' + fd(o.date) + '・' + o.hosp + ' ' + o.dept + '</small></header>'
-    + '<p class="rmeta">' + p.name + '・陪病員 ' + c.name + '（' + c.dept + c.year + '）・回傳於 ' + (o.log.reported || '') + '</p><dl>'
+    + '<p class="rmeta">' + p.name + '・陪診師 ' + c.name + '（' + c.dept + c.year + '）・回傳於 ' + (o.log.reported || '') + '</p><dl>'
     + fieldsOf(o).map(([k, l]) => '<div><dt>' + l + '</dt><dd>' + (esc(o.record[k]) || '—') + '</dd></div>').join('')
-    + '</dl><p class="rfoot">本紀錄為陪病員轉述醫師說明，不構成醫療建議；如有疑問請洽原診治醫師。</p></article>';
+    + '</dl><p class="rfoot">本紀錄為陪診師轉述醫師說明，不構成醫療建議；如有疑問請洽原診治醫師。</p></article>';
 }
 const stars = n => '<span class="starline">' + '★'.repeat(n) + '<span style="opacity:.25">' + '★'.repeat(5 - n) + '</span></span>';
 const scopeHTML = () => '<div class="scope"><div class="y"><b>✓ 包含</b><ul><li>掛號與報到</li><li>候診陪伴、陪同進診間</li><li>協助提問、記錄醫囑</li><li>領藥、確認下次回診</li></ul></div><div class="n"><b>✕ 不包含</b><ul>' + NOTINC.map(x => '<li>' + x + '</li>').join('') + '</ul></div></div>';
@@ -172,15 +172,15 @@ function famScreen() {
     body = '<div class="city"><b>' + icon('pin', 's') + '台北市' + icon('down', 's') + '</b><small>目前優先服務北醫附醫周邊</small></div>'
       + '<div class="hero"><h2>爸媽看病，<br>有醫學生陪著。</h2><p>看完診當天，收到一份看得懂的看診紀錄。</p><button class="btn pill" data-act="newBook" data-k="h3">立即預約</button></div>'
       + '<div class="trust"><div>' + icon('cap') + '醫學生實名驗證</div><div>' + icon('doc') + '標準化看診紀錄</div><div>' + icon('lock') + '病歷個資加密</div><div>' + icon('refresh') + '24 小時申訴</div></div>'
-      + '<div class="sec">服務項目<small>依陪病員時薪 × 時數計價</small></div><div class="pkgs">'
+      + '<div class="sec">服務項目<small>依陪診師時薪 × 時數計價</small></div><div class="pkgs">'
       + Object.keys(PKG).map(k => { const p = PKG[k]; return '<button class="pkg" data-act="openPkg" data-k="' + k + '"' + (p.off ? ' aria-disabled="true"' : '') + '>' + (p.hot ? '<span class="hot">最多人選</span>' : '') + '<span class="ic">' + icon(p.icon) + '</span><b>' + p.name + '</b>' + (p.off ? '<small class="off">評估中</small>' : '<small>' + minPrice(k) + ' 起</small>') + '</button>'; }).join('') + '</div>';
     if (active.length) body += '<div class="sec">進行中的訂單</div>' + active.map(o => orderRow(o, 'fam')).join('');
-    body += '<div class="sec">推薦陪病員<small>依綜合信用分排序</small></div><div class="hscroll">'
+    body += '<div class="sec">推薦陪診師<small>依綜合信用分排序</small></div><div class="hscroll">'
       + rec.map(c => '<button class="pc" data-act="openProfile" data-id="' + c.id + '"><div class="av">' + c.name[0] + '</div><b>' + c.name + '<span class="vf">已驗證</span></b><small>' + c.dept + ' ' + c.year + '</small><span class="credit">信用分 ' + credit(c) + '</span><small>★ ' + c.rating.toFixed(1) + '・陪診 ' + c.done + ' 次</small></button>').join('') + '</div>'
-      + '<div class="sec">服務流程</div><div class="card"><div class="steps4"><div><i>1</i>線上預約付款</div><div><i>2</i>陪病員接單</div><div><i>3</i>醫院大廳會合全程陪同</div><div><i>4</i>當天回傳看診紀錄</div></div></div>'
+      + '<div class="sec">服務流程</div><div class="card"><div class="steps4"><div><i>1</i>線上預約付款</div><div><i>2</i>陪診師接單</div><div><i>3</i>醫院大廳會合全程陪同</div><div><i>4</i>當天回傳看診紀錄</div></div></div>'
       + '<div class="sec">家屬怎麼說</div><div class="hscroll">' + mine.filter(o => o.rating && o.rating.text).map(o => ['陳小姐・女兒', o.rating.text, o.rating.n]).concat(TESTI).map(([w, tx, n]) => '<div class="testi">' + stars(n) + '<span>「' + esc(tx) + '」</span><small class="mut">' + w + '</small></div>').join('') + '</div>'
       + '<div class="sec">常見問題</div><div class="card faq">'
-      + [['有接送嗎？', '沒有。陪病員會在醫院一樓大廳與長輩會合，全程陪同到領完藥。'], ['陪病員是誰？', '醫學院在學生（目前以北醫為主）。經學校信箱與學生證實名驗證，並通過平台培訓測驗才能接單。'], ['陪病員會給醫療建議嗎？', '不會。陪病員只轉述醫師說明、協助記錄，不做醫療判斷。'], ['「平台指派」和「自己選」差在哪？', '平台指派以標準價 NT$800／小時計，由有空的陪病員接單，通常最快；自己選則依該陪病員自訂時薪。'], ['不滿意怎麼辦？', '服務結束後 24 小時內可在訂單中申訴，查核後退款或重新安排。']].map(([q, a]) => '<details><summary>' + q + '</summary><p>' + a + '</p></details>').join('') + '</div>';
+      + [['有接送嗎？', '沒有。陪診師會在醫院一樓大廳與長輩會合，全程陪同到領完藥。'], ['陪診師是誰？', '醫學院在學生（目前以北醫為主）。經學校信箱與學生證實名驗證，並通過平台培訓測驗才能接單。'], ['陪診師會給醫療建議嗎？', '不會。陪診師只轉述醫師說明、協助記錄，不做醫療判斷。'], ['「平台指派」和「自己選」差在哪？', '平台指派以標準價 NT$800／小時計，由有空的陪診師接單，通常最快；自己選則依該陪診師自訂時薪。'], ['不滿意怎麼辦？', '服務結束後 24 小時內可在訂單中申訴，查核後退款或重新安排。']].map(([q, a]) => '<details><summary>' + q + '</summary><p>' + a + '</p></details>').join('') + '</div>';
   } else if (t === 'orders') {
     title = '我的訂單';
     const F = [['all', '全部'], ['wait', '待接單'], ['todo', '待服務'], ['rate', '待評價'], ['done', '已完成']];
@@ -192,7 +192,7 @@ function famScreen() {
   } else if (t === 'records') {
     title = '看診紀錄';
     const recs = mine.filter(o => o.record).sort((a, b) => byDate(b, a));
-    body = recs.length ? recs.map(o => { const p = pt(o); return '<button class="card" data-act="openRecord" data-id="' + o.id + '"><div style="display:flex;justify-content:space-between;gap:8px"><b>' + o.hosp + '・' + o.dept + '</b><small class="mut">' + fd(o.date) + '</small></div><small class="mut">' + p.name + '・陪病員 ' + comp(o.compId).name + '</small>' + (o.pkg === 'report' ? '' : '<dl class="kv"><div><dt>醫師判斷</dt><dd>' + esc(o.record.doc) + '</dd></div><div><dt>下次回診</dt><dd>' + esc(o.record.next) + '</dd></div></dl>') + '</button>'; }).join('') : '<p class="empty">看完診後，陪病員回傳的紀錄會出現在這裡</p>';
+    body = recs.length ? recs.map(o => { const p = pt(o); return '<button class="card" data-act="openRecord" data-id="' + o.id + '"><div style="display:flex;justify-content:space-between;gap:8px"><b>' + o.hosp + '・' + o.dept + '</b><small class="mut">' + fd(o.date) + '</small></div><small class="mut">' + p.name + '・陪診師 ' + comp(o.compId).name + '</small>' + (o.pkg === 'report' ? '' : '<dl class="kv"><div><dt>醫師判斷</dt><dd>' + esc(o.record.doc) + '</dd></div><div><dt>下次回診</dt><dd>' + esc(o.record.next) + '</dd></div></dl>') + '</button>'; }).join('') : '<p class="empty">看完診後，陪診師回傳的紀錄會出現在這裡</p>';
   } else {
     title = '我的';
     body = '<div class="card" style="grid-template-columns:auto 1fr;align-items:center"><div class="av">怡</div><div><b>陳怡君</b><br><small class="mut">0912-***-678・子女帳號</small></div></div>'
@@ -214,12 +214,12 @@ function pkgScreen(k) {
   let body = '<div class="card" style="justify-items:start"><span class="pkg" style="border:0;padding:0;background:none"><span class="ic">' + icon(p.icon) + '</span></span><h2 style="font-size:1.3rem">' + p.name + '</h2><p class="mut" style="font-size:.88rem">' + p.desc + '</p>'
     + (p.off ? '<span class="chip amber" style="justify-self:start">評估中</span>' : '<div><b class="num" style="color:var(--rose);font-size:1.3rem">' + minPrice(k) + '</b> <small class="mut">起／' + p.hours + ' 小時</small></div>') + '</div>';
   if (p.off) {
-    body += '<div class="warn">代問診需要陪病員在長輩不在場時向醫師轉述病情，涉及醫學生可執行範圍與個資，正在請律師確認，暫不開放預約。</div>';
+    body += '<div class="warn">代問診需要陪診師在長輩不在場時向醫師轉述病情，涉及醫學生可執行範圍與個資，正在請律師確認，暫不開放預約。</div>';
     return { key: 'pkg' + k, title: '服務說明', back: true, body };
   }
   body += '<div class="card"><b>服務內容</b><ul class="inc">' + p.inc.map(x => '<li>' + x + '</li>').join('') + '</ul></div>'
     + '<div class="card"><b>不包含</b><ul class="inc no">' + NOTINC.map(x => '<li>' + x + '</li>').join('') + '</ul></div>'
-    + '<div class="card"><b>怎麼計價</b><p style="font-size:.86rem">陪病員時薪 × ' + p.hours + ' 小時。選「平台指派」以標準價 NT$800／小時計；自己選則依陪病員自訂時薪（NT$800–950）。超時以每 30 分鐘計，服務後補收。</p></div>';
+    + '<div class="card"><b>怎麼計價</b><p style="font-size:.86rem">陪診師時薪 × ' + p.hours + ' 小時。選「平台指派」以標準價 NT$800／小時計；自己選則依陪診師自訂時薪（NT$800–950）。超時以每 30 分鐘計，服務後補收。</p></div>';
   return { key: 'pkg' + k, title: '服務說明', back: true, body, foot: '<div class="sum"><small>' + p.name + '</small><b>' + minPrice(k) + ' 起</b></div><button class="btn primary pill" data-act="newBook" data-k="' + k + '">預約此服務</button>' };
 }
 
@@ -230,7 +230,7 @@ function profileScreen(id) {
     + '<div class="card"><b>關於我</b><p class="bio">' + c.bio + '</p><div class="tags">' + c.tags.map(t => '<span>' + t + '</span>').join('') + '</div></div>'
     + '<div class="card"><b>每週可預約時段</b>' + slotGrid(c, false) + '</div>'
     + '<div class="card"><b>家屬評價</b>' + (got.length ? got.map(o => '<div class="listrow" style="display:block">' + stars(o.rating.n) + (o.rating.text ? '<small>「' + esc(o.rating.text) + '」</small>' : '') + '</div>').join('') : '<small class="mut">平台上累積 ' + c.reviews + ' 則評價，平均 ' + c.rating.toFixed(1) + ' 星。</small>') + '</div>';
-  return { key: 'prof' + id, title: '陪病員檔案', back: true, body, foot: '<div class="sum"><small>時薪</small><b>' + nt(c.rate) + '</b></div><button class="btn primary pill" data-act="bookWith" data-id="' + id + '">指定 ' + c.name + ' 陪診</button>' };
+  return { key: 'prof' + id, title: '陪診師檔案', back: true, body, foot: '<div class="sum"><small>時薪</small><b>' + nt(c.rate) + '</b></div><button class="btn primary pill" data-act="bookWith" data-id="' + id + '">指定 ' + c.name + ' 陪診</button>' };
 }
 
 function slotGrid(c, edit) {
@@ -250,13 +250,13 @@ function bookScreen() {
     + '<span class="fl">時段</span><div class="chips">' + Object.keys(SLOT).map(k => '<button class="c" data-act="dset" data-f="slot" data-v="' + k + '" aria-pressed="' + (d.slot === k) + '">' + SLOT[k][0] + ' ' + SLOT[k][1] + '</button>').join('') + '</div></div>';
   body += '<div class="card"><b>就診人</b><div class="chips">' + S.patients.map(p => '<button class="c" data-act="dset" data-f="pt" data-v="' + p.id + '" aria-pressed="' + (d.pt === p.id) + '">' + esc(p.name) + '（' + esc(p.rel) + '）</button>').join('') + '</div>'
     + (function () { const p = S.patients.find(x => x.id === d.pt); return p ? '<small class="mut xs">' + p.sex + '・' + p.age + ' 歲・' + esc(p.mobility) + '・' + esc(p.cond) + '</small>' : ''; })() + ptForm() + '</div>';
-  body += '<div class="card"><b>陪病員</b><div class="seg" role="group"><button data-act="dset" data-f="assign" data-v="platform" aria-pressed="' + (d.assign === 'platform') + '">平台指派（最快）</button><button data-act="dset" data-f="assign" data-v="self" aria-pressed="' + (d.assign === 'self') + '">自己選</button></div>';
-  if (d.assign === 'platform') body += '<small class="mut xs">由這個時段有空的陪病員接單，標準價 NT$800／小時。目前有 ' + avail.length + ' 位陪病員有空。</small>';
-  else body += c ? '<button class="pickrow" data-act="openPick"><div class="av sm">' + c.name[0] + '</div><div><b>' + c.name + '</b> <span class="credit">信用分 ' + credit(c) + '</span><br><small class="mut">' + c.dept + ' ' + c.year + '・' + nt(c.rate) + '／時</small></div><span class="link">更換</span></button>' + (avail.includes(c) ? '' : '<div class="warn">' + c.name + ' 這個時段沒空，請換時段或改選其他人。</div>') : '<button class="btn ghost block" data-act="openPick">選擇陪病員（' + avail.length + ' 位有空）</button>';
+  body += '<div class="card"><b>陪診師</b><div class="seg" role="group"><button data-act="dset" data-f="assign" data-v="platform" aria-pressed="' + (d.assign === 'platform') + '">平台指派（最快）</button><button data-act="dset" data-f="assign" data-v="self" aria-pressed="' + (d.assign === 'self') + '">自己選</button></div>';
+  if (d.assign === 'platform') body += '<small class="mut xs">由這個時段有空的陪診師接單，標準價 NT$800／小時。目前有 ' + avail.length + ' 位陪診師有空。</small>';
+  else body += c ? '<button class="pickrow" data-act="openPick"><div class="av sm">' + c.name[0] + '</div><div><b>' + c.name + '</b> <span class="credit">信用分 ' + credit(c) + '</span><br><small class="mut">' + c.dept + ' ' + c.year + '・' + nt(c.rate) + '／時</small></div><span class="link">更換</span></button>' + (avail.includes(c) ? '' : '<div class="warn">' + c.name + ' 這個時段沒空，請換時段或改選其他人。</div>') : '<button class="btn ghost block" data-act="openPick">選擇陪診師（' + avail.length + ' 位有空）</button>';
   body += '</div>';
-  body += '<div class="card"><label class="fl" for="bk-q" style="color:var(--ink);font-size:.95rem">需求備註</label><textarea id="bk-q" rows="3" placeholder="' + (d.pkg === 'report' ? '例：領 CT 報告與光碟，拍照後寄到家裡' : '想請陪病員幫忙問醫師的問題，例如：晚上常咳嗽，藥需要調整嗎？') + '">' + esc(d.q) + '</textarea></div>';
+  body += '<div class="card"><label class="fl" for="bk-q" style="color:var(--ink);font-size:.95rem">需求備註</label><textarea id="bk-q" rows="3" placeholder="' + (d.pkg === 'report' ? '例：領 CT 報告與光碟，拍照後寄到家裡' : '想請陪診師幫忙問醫師的問題，例如：晚上常咳嗽，藥需要調整嗎？') + '">' + esc(d.q) + '</textarea></div>';
   body += '<div class="card"><b>費用明細</b><div class="bill"><div><span>' + P.name + '（' + nt(rate) + ' × ' + P.hours + ' 小時）</span><span class="n">' + nt(sum) + '</span></div><div><span>平台服務費</span><span class="n">已內含</span></div><div><span>合計</span><span class="n">' + nt(sum) + '</span></div></div>'
-    + '<label class="agree" for="bk-agree"><input type="checkbox" id="bk-agree"' + (d.agree ? ' checked' : '') + '><span>我已閱讀服務範圍：陪病員不接送、不提供醫療判斷；陪病員接單前可免費取消。</span></label></div>';
+    + '<label class="agree" for="bk-agree"><input type="checkbox" id="bk-agree"' + (d.agree ? ' checked' : '') + '><span>我已閱讀服務範圍：陪診師不接送、不提供醫療判斷；陪診師接單前可免費取消。</span></label></div>';
   return { key: 'book', title: '預約陪診', back: true, body, foot: '<div class="sum"><small>合計</small><b>' + nt(sum) + '</b></div><button class="btn primary pill" id="bk-go" data-act="openPay"' + (cOk && d.pt ? '' : ' disabled') + '>立即預約</button>' };
 }
 
@@ -268,28 +268,28 @@ function pickScreen() {
   body += list.length ? list.map(c => '<article class="cc' + (d.compId === c.id ? ' sel' : '') + '"><div class="cc-top"><div class="av">' + c.name[0] + '</div><div class="cc-id"><span><b>' + c.name + '</b><span class="vf">已驗證</span></span><small>' + c.dept + ' ' + c.year + '</small></div><div class="cc-price"><b>' + nt(c.rate) + '</b><small>每小時</small></div></div>'
     + '<div class="cc-meta"><span class="credit">信用分 ' + credit(c) + '</span><span class="star">★ ' + c.rating.toFixed(1) + '</span><span>陪診 ' + c.done + ' 次</span><span>準時率 ' + c.onTime + '%</span></div>'
     + '<div class="tags">' + c.tags.map(t => '<span>' + t + '</span>').join('') + '</div><p class="bio">' + c.bio + '</p>'
-    + '<button class="btn primary block" data-act="pickComp" data-id="' + c.id + '">選擇・' + nt(c.rate * P.hours) + '</button></article>').join('') : '<p class="empty">這個時段沒有可接案的陪病員，請返回更換時段，或改用平台指派。</p>';
-  return { key: 'pick', title: '選擇陪病員', back: true, body };
+    + '<button class="btn primary block" data-act="pickComp" data-id="' + c.id + '">選擇・' + nt(c.rate * P.hours) + '</button></article>').join('') : '<p class="empty">這個時段沒有可接案的陪診師，請返回更換時段，或改用平台指派。</p>';
+  return { key: 'pick', title: '選擇陪診師', back: true, body };
 }
 
 function famOrder(id) {
   const o = order(id), c = comp(o.compId), p = pt(o), F = flowOf(o), i = F.indexOf(o.status), L = LBL(o);
   const B = {
-    open: ['amber', '平台媒合中', '已通知這個時段有空的陪病員，通常 30 分鐘內會有人接單'],
-    pending: ['amber', '等待 ' + (c && c.name) + ' 確認', '陪病員通常會在 2 小時內回覆'],
+    open: ['amber', '平台媒合中', '已通知這個時段有空的陪診師，通常 30 分鐘內會有人接單'],
+    pending: ['amber', '等待 ' + (c && c.name) + ' 確認', '陪診師通常會在 2 小時內回覆'],
     accepted: ['jade', (c && c.name) + ' 已接單', fd(o.date) + ' ' + SLOT[o.slot][1] + ' 前 15 分鐘在醫院一樓大廳會合'],
-    met: ['jade', o.pkg === 'report' ? '陪病員已到院' : '已和長輩會合', '正在協助報到'],
+    met: ['jade', o.pkg === 'report' ? '陪診師已到院' : '已和長輩會合', '正在協助報到'],
     visiting: ['jade', '陪同看診中', '看完診後會回傳看診紀錄給你'],
-    pharmacy: ['jade', '正在領藥', '陪病員正在確認用藥與下次回診'],
+    pharmacy: ['jade', '正在領藥', '陪診師正在確認用藥與下次回診'],
     reported: ['ink', o.pkg === 'report' ? '報告已回傳' : '看診紀錄已送達', '請確認並評價，評價後平台才會撥款'],
     done: ['muted', '已完成', o.complaint ? '申訴處理中' : '感謝你的評價'],
     declined: ['rose', (c && c.name) + ' 無法接這個時段', '可改由平台指派，或取消並全額退款'],
     cancelled: ['muted', '已取消', nt(total(o)) + ' 已退回原付款方式']
   }[o.status];
   let body = '<div class="banner ' + B[0] + '"><b>' + B[1] + '</b><small>' + B[2] + '</small></div>';
-  if (o.status === 'open') body += '<div class="demo"><b>示範提示</b><span>這張訂單已經進到陪病員端的「接單大廳」。</span><button data-act="gotoHall">切換到陪病員端搶單 →</button></div>';
+  if (o.status === 'open') body += '<div class="demo"><b>示範提示</b><span>這張訂單已經進到陪診師端的「接單大廳」。</span><button data-act="gotoHall">切換到陪診師端搶單 →</button></div>';
   if (o.status === 'pending') body += '<div class="demo"><b>示範提示</b><span>訂單已送給 ' + c.name + '。</span><button data-act="gotoComp" data-id="' + o.id + '">以 ' + c.name + ' 的身分接單 →</button></div>';
-  if (ACTIVE.includes(o.status)) body += '<div class="demo"><b>示範提示</b><span>服務進度由陪病員在現場更新。</span><button data-act="gotoComp" data-id="' + o.id + '">切換到 ' + c.name + ' 推進進度 →</button></div>';
+  if (ACTIVE.includes(o.status)) body += '<div class="demo"><b>示範提示</b><span>服務進度由陪診師在現場更新。</span><button data-act="gotoComp" data-id="' + o.id + '">切換到 ' + c.name + ' 推進進度 →</button></div>';
   if (o.status === 'reported') body += recordHTML(o) + rateForm(o);
   if (o.status === 'done' && o.record) {
     body += recordHTML(o) + '<div class="card"><b>你的評價</b>' + stars(o.rating.n) + '<div class="tags">' + o.rating.tags.map(t => '<span>' + t + '</span>').join('') + '</div>' + (o.rating.text ? '<p class="bio">' + esc(o.rating.text) + '</p>' : '') + '<small class="mut">平台已撥款 ' + nt(total(o) * (1 - COMM)) + ' 給 ' + c.name + '</small></div>';
@@ -297,7 +297,7 @@ function famOrder(id) {
   }
   if (F.includes(o.status)) body += '<div class="card"><b>訂單進度</b><ol class="tl">' + F.map((s, k) => '<li class="' + (k < i || o.status === 'done' ? 'done' : k === i ? 'now' : '') + '">' + L[s] + '<small>' + (o.log[s] || '') + '</small></li>').join('') + '</ol></div>';
   if (c) body += '<button class="card pickrow" data-act="openProfile" data-id="' + c.id + '"><div class="av sm">' + c.name[0] + '</div><div><b>' + c.name + '</b><span class="vf">已驗證</span><br><small class="mut">' + c.dept + ' ' + c.year + '・信用分 ' + credit(c) + '</small></div><span class="link">檔案</span></button>';
-  body += '<div class="card"><dl class="kv"><div><dt>訂單編號</dt><dd class="num">' + o.id + '</dd></div><div><dt>服務</dt><dd>' + PKG[o.pkg].name + '（' + (o.assign === 'platform' ? '平台指派' : '指定陪病員') + '）</dd></div><div><dt>就診人</dt><dd>' + esc(p.name) + '</dd></div><div><dt>醫院科別</dt><dd>' + o.hosp + '・' + o.dept + '</dd></div><div><dt>時間</dt><dd>' + fd(o.date) + ' ' + SLOT[o.slot][0] + ' ' + SLOT[o.slot][1] + '</dd></div><div><dt>實付</dt><dd>' + nt(total(o)) + '（' + o.pay + '）</dd></div>' + (o.q ? '<div><dt>需求備註</dt><dd>' + esc(o.q) + '</dd></div>' : '') + '</dl></div>';
+  body += '<div class="card"><dl class="kv"><div><dt>訂單編號</dt><dd class="num">' + o.id + '</dd></div><div><dt>服務</dt><dd>' + PKG[o.pkg].name + '（' + (o.assign === 'platform' ? '平台指派' : '指定陪診師') + '）</dd></div><div><dt>就診人</dt><dd>' + esc(p.name) + '</dd></div><div><dt>醫院科別</dt><dd>' + o.hosp + '・' + o.dept + '</dd></div><div><dt>時間</dt><dd>' + fd(o.date) + ' ' + SLOT[o.slot][0] + ' ' + SLOT[o.slot][1] + '</dd></div><div><dt>實付</dt><dd>' + nt(total(o)) + '（' + o.pay + '）</dd></div>' + (o.q ? '<div><dt>需求備註</dt><dd>' + esc(o.q) + '</dd></div>' : '') + '</dl></div>';
   if (o.status === 'declined') body += '<button class="btn primary block" data-act="toPlatform" data-id="' + o.id + '">改由平台指派</button><button class="btn danger block" data-act="cancel" data-id="' + o.id + '">取消並全額退款</button>';
   if (['open', 'pending'].includes(o.status)) body += S.fam.cancelArm ? '<div class="warn">確定取消？' + nt(total(o)) + ' 會全額退回。<div class="two" style="margin-top:8px"><button class="btn ghost sm" data-act="cancelNo">保留訂單</button><button class="btn danger sm" data-act="cancel" data-id="' + o.id + '">確定取消</button></div></div>' : '<button class="btn danger block" data-act="cancelArm">取消訂單（免費）</button>';
   return { key: 'order' + id, title: '訂單詳情', back: true, body };
@@ -307,12 +307,12 @@ function rateForm(o) {
   const r = S.fam.rate, c = comp(o.compId);
   return '<div class="card"><b>評價這次服務</b><div class="stars">' + [1, 2, 3, 4, 5].map(n => '<button data-act="star" data-v="' + n + '" class="' + (n <= r.n ? 'on' : '') + '" aria-label="' + n + ' 顆星">★</button>').join('') + '</div>'
     + '<div class="chips">' + RTAGS.map(t => '<button class="c" data-act="rtag" data-v="' + t + '" aria-pressed="' + r.tags.includes(t) + '">' + t + '</button>').join('') + '</div>'
-    + '<textarea id="rt-text" rows="2" placeholder="想對陪病員說的話（選填）">' + esc(r.text) + '</textarea>'
+    + '<textarea id="rt-text" rows="2" placeholder="想對陪診師說的話（選填）">' + esc(r.text) + '</textarea>'
     + '<button class="btn primary block" data-act="submitRating" data-id="' + o.id + '"' + (r.n ? '' : ' disabled') + '>送出評價</button>'
     + '<small class="mut xs">送出後平台扣除 25% 服務費，撥款 ' + nt(total(o) * (1 - COMM)) + ' 給 ' + c.name + '。</small></div>';
 }
 
-/* =================== 陪病員端 =================== */
+/* =================== 陪診師端 =================== */
 function compScreen() {
   const me = comp(S.comp.id), v = top('comp');
   const pend = S.orders.filter(o => o.compId === me.id && o.status === 'pending').length;
@@ -325,7 +325,7 @@ function compScreen() {
   }
   const mine = S.orders.filter(o => o.compId === me.id);
   const t = S.comp.tab;
-  let body = '', title = '陪病員・接單';
+  let body = '', title = '陪診師・接單';
   const gate = me.verified !== true || !me.trained;
   if (t === 'hall') {
     const hall = S.orders.filter(o => o.status === 'open' && !busy(me, o)).sort(byDate);
@@ -333,7 +333,7 @@ function compScreen() {
     const up = mine.filter(o => ACTIVE.includes(o.status)).length;
     body = '<div class="scorecard"><small>' + me.name + '・' + me.dept + ' ' + me.year + '</small><span class="big">' + (credit(me) || '新人') + '</span><small>綜合信用分' + (credit(me) ? '・排名影響家屬看到你的順序' : '・完成首單後開始計算') + '</small><div class="r"><span>待服務 <b>' + up + '</b></span><span>準時率 <b>' + (me.onTime || '—') + (me.onTime ? '%' : '') + '</b></span><span>★ <b>' + (me.reviews ? me.rating.toFixed(1) : '—') + '</b></span></div></div>';
     if (gate) body += '<div class="warn"><b>還不能接單</b><br>' + (!me.trained ? '請先完成 4 堂入職培訓與測驗。' : '') + (me.verified !== true ? (me.verified === 'rejected' ? '學生證驗證未通過，請重新上傳。' : '身分審核中，平台正在核對學校信箱與學生證。') : '') + '</div>'
-      + (!me.trained ? '<button class="btn primary block" data-act="compTab" data-v="me">前往培訓與測驗</button>' : me.verified === false ? '<div class="demo"><b>示範提示</b><span>到平台後台核准這位陪病員。</span><button data-act="role" data-v="admin" data-admintab="comps">前往平台後台 →</button></div>' : '');
+      + (!me.trained ? '<button class="btn primary block" data-act="compTab" data-v="me">前往培訓與測驗</button>' : me.verified === false ? '<div class="demo"><b>示範提示</b><span>到平台後台核准這位陪診師。</span><button data-act="role" data-v="admin" data-admintab="comps">前往平台後台 →</button></div>' : '');
     body += '<div class="seg" role="group"><button data-act="hallTab" data-v="hall" aria-pressed="' + (S.comp.hallTab === 'hall') + '">接單大廳（' + hall.length + '）</button><button data-act="hallTab" data-v="des" aria-pressed="' + (S.comp.hallTab === 'des') + '">指定給我（' + des.length + '）</button></div>';
     const list = S.comp.hallTab === 'hall' ? hall : des;
     body += list.length ? list.map(o => hallCard(o, S.comp.hallTab === 'des', gate)).join('') : '<p class="empty">' + (S.comp.hallTab === 'hall' ? '大廳目前沒有新訂單，家屬選「平台指派」時會出現在這裡。' : '目前沒有家屬指定你。') + '</p>';
@@ -415,44 +415,44 @@ function examScreen() {
 /* =================== 平台後台 =================== */
 function adminScreen() {
   const t = S.admin.tab;
-  const tabs = [['overview', '總覽'], ['orders', '訂單'], ['comps', '陪病員'], ['reviews', '評價與申訴']];
+  const tabs = [['overview', '總覽'], ['orders', '訂單'], ['comps', '陪診師'], ['reviews', '評價與申訴']];
   let body = '<div class="seg" role="group" aria-label="後台分頁" style="align-self:start">' + tabs.map(([k, l]) => '<button data-act="adminTab" data-v="' + k + '" aria-pressed="' + (t === k) + '">' + l + '</button>').join('') + '</div>';
   const paid = S.orders.filter(o => !['cancelled', 'declined'].includes(o.status));
   const gmv = paid.reduce((s, o) => s + total(o), 0);
   const doneG = S.orders.filter(o => o.status === 'done').reduce((s, o) => s + total(o), 0);
   if (t === 'overview') {
     body += '<div class="tiles"><div class="tile key"><small>交易總額 GMV（已付款）</small><b>' + nt(gmv) + '</b></div><div class="tile"><small>平台抽成 25%</small><b>' + nt(gmv * COMM) + '</b></div><div class="tile"><small>平台淨收（扣金流 2.5%）</small><b>' + nt(gmv * (COMM - FEE)) + '</b></div>'
-      + '<div class="tile"><small>已撥款給陪病員</small><b>' + nt(doneG * (1 - COMM)) + '</b></div><div class="tile"><small>代收待撥款</small><b>' + nt((gmv - doneG) * (1 - COMM)) + '</b></div><div class="tile"><small>大廳待接單</small><b>' + S.orders.filter(o => o.status === 'open').length + ' 筆</b></div></div>';
+      + '<div class="tile"><small>已撥款給陪診師</small><b>' + nt(doneG * (1 - COMM)) + '</b></div><div class="tile"><small>代收待撥款</small><b>' + nt((gmv - doneG) * (1 - COMM)) + '</b></div><div class="tile"><small>大廳待接單</small><b>' + S.orders.filter(o => o.status === 'open').length + ' 筆</b></div></div>';
     const pend = S.companions.filter(c => c.verified === false);
-    if (pend.length) body += '<div class="demo"><b>待處理</b><span>' + pend.length + ' 位陪病員等待身分審核。</span><button data-act="adminTab" data-v="comps">前往審核 →</button></div>';
+    if (pend.length) body += '<div class="demo"><b>待處理</b><span>' + pend.length + ' 位陪診師等待身分審核。</span><button data-act="adminTab" data-v="comps">前往審核 →</button></div>';
     const cps = S.orders.filter(o => o.complaint).length;
     if (cps) body += '<div class="warn">' + cps + ' 件申訴待處理</div>';
-    body += '<div class="info">單位經濟：3 小時 × NT$800 = 家屬付 NT$2,400 → 平台淨收約 NT$540、陪病員實拿 NT$1,800。</div>';
+    body += '<div class="info">單位經濟：3 小時 × NT$800 = 家屬付 NT$2,400 → 平台淨收約 NT$540、陪診師實拿 NT$1,800。</div>';
   } else if (t === 'orders') {
-    body += '<div class="tbl"><table><thead><tr><th>單號</th><th>服務</th><th>看診</th><th>家屬</th><th>陪病員</th><th class="r">金額</th><th>狀態</th></tr></thead><tbody>'
+    body += '<div class="tbl"><table><thead><tr><th>單號</th><th>服務</th><th>看診</th><th>家屬</th><th>陪診師</th><th class="r">金額</th><th>狀態</th></tr></thead><tbody>'
       + S.orders.slice().sort((a, b) => byDate(b, a)).map(o => '<tr><td class="num">' + o.id + '</td><td>' + PKG[o.pkg].name + '<br><small class="mut">' + (o.assign === 'platform' ? '平台指派' : '指定') + '</small></td><td>' + fd(o.date) + ' ' + SLOT[o.slot][0] + '<br><small class="mut">' + o.hosp + '・' + o.dept + '</small></td><td>' + (o.fam === 'me' ? '陳怡君' : o.fam) + '</td><td>' + (o.compId ? comp(o.compId).name : '—') + '</td><td class="r">' + nt(total(o)) + '</td><td>' + chip(o.status) + '</td></tr>').join('')
       + '</tbody></table></div>';
   } else if (t === 'comps') {
     body += S.companions.filter(c => c.verified === false).map(c => '<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>身分審核：' + c.name + '</b><span class="chip amber">待審核</span></div><dl class="kv"><div><dt>學校科系</dt><dd>' + c.school + '・' + c.dept + ' ' + c.year + '</dd></div><div><dt>學校信箱</dt><dd>已驗證</dd></div><div><dt>學生證</dt><dd>已上傳正反面，待人工比對</dd></div><div><dt>培訓測驗</dt><dd>' + (c.trained ? '<span class="ok">已通過</span>' : '尚未完成（' + c.courses.filter(Boolean).length + '/4 堂）') + '</dd></div></dl><div class="two"><button class="btn danger sm" data-act="reject" data-id="' + c.id + '">退回</button><button class="btn primary sm" data-act="approve" data-id="' + c.id + '">核准</button></div></div>').join('');
-    body += '<div class="tbl"><table><thead><tr><th>陪病員</th><th>科系</th><th class="r">信用分</th><th class="r">時薪</th><th class="r">評價</th><th class="r">完成</th><th>狀態</th></tr></thead><tbody>'
+    body += '<div class="tbl"><table><thead><tr><th>陪診師</th><th>科系</th><th class="r">信用分</th><th class="r">時薪</th><th class="r">評價</th><th class="r">完成</th><th>狀態</th></tr></thead><tbody>'
       + S.companions.slice().sort((a, b) => (credit(b) || 0) - (credit(a) || 0)).map(c => '<tr><td><b>' + c.name + '</b></td><td>' + c.dept + ' ' + c.year + '</td><td class="r">' + (credit(c) || '—') + '</td><td class="r">' + nt(c.rate) + '</td><td class="r">' + (c.reviews ? c.rating.toFixed(1) : '—') + '</td><td class="r">' + c.done + '</td><td>' + (c.verified === true ? (c.trained ? '<span class="chip jade">可接單</span>' : '<span class="chip amber">待培訓</span>') : c.verified === 'rejected' ? '<span class="chip rose">已退回</span>' : '<span class="chip amber">待審核</span>') + '</td></tr>').join('')
       + '</tbody></table></div>';
   } else {
     const cs = S.orders.filter(o => o.complaint);
     body += cs.map(o => '<div class="card" style="border-color:var(--rose)"><b>申訴・' + o.id + '</b><small class="mut">' + comp(o.compId).name + '・' + o.complaint.reason + (o.complaint.text ? '：' + esc(o.complaint.text) : '') + '</small></div>').join('');
     const rs = S.orders.filter(o => o.rating).sort((a, b) => byDate(b, a));
-    body += rs.length ? rs.map(o => '<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><span>' + stars(o.rating.n) + ' <b>' + comp(o.compId).name + '</b></span><small class="mut">' + fd(o.date) + '・' + o.id + '</small></div>' + (o.rating.text ? '<p class="bio">「' + esc(o.rating.text) + '」</p>' : '') + '<small class="mut">陪病員給家屬：' + (o.famRating ? o.famRating + ' 星' : '未評') + '</small></div>').join('') : '<p class="empty">還沒有評價</p>';
+    body += rs.length ? rs.map(o => '<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><span>' + stars(o.rating.n) + ' <b>' + comp(o.compId).name + '</b></span><small class="mut">' + fd(o.date) + '・' + o.id + '</small></div>' + (o.rating.text ? '<p class="bio">「' + esc(o.rating.text) + '」</p>' : '') + '<small class="mut">陪診師給家屬：' + (o.famRating ? o.famRating + ' 星' : '未評') + '</small></div>').join('') : '<p class="empty">還沒有評價</p>';
   }
   return { key: 'admin-' + t, title: 'CareBridge・營運後台', body, wide: true };
 }
 
 /* =================== 外框 =================== */
 function side() {
-  const R = [['family', '用戶端（家屬）', '預約、付款、看紀錄'], ['comp', '陪病員端（學生）', '搶單、陪診、寫紀錄'], ['admin', '平台後台', '訂單、抽成、審核']];
+  const R = [['family', '用戶端（家屬）', '預約、付款、看紀錄'], ['comp', '陪診師端（學生）', '搶單、陪診、寫紀錄'], ['admin', '平台後台', '訂單、抽成、審核']];
   return '<aside class="side"><div><div class="logo">Care<span>Bridge</span></div><div class="tag">醫學生陪同看診媒合 App・互動 Demo</div></div>'
     + '<div class="roles" role="group" aria-label="切換視角">' + R.map(([k, l, s]) => '<button data-act="role" data-v="' + k + '" aria-pressed="' + (S.role === k) + '">' + l + '<small>' + s + '</small></button>').join('') + '</div>'
-    + (S.role === 'comp' ? '<label for="comp-id">登入的陪病員帳號<select id="comp-id">' + S.companions.map(c => { const n = S.orders.filter(o => o.compId === c.id && o.status === 'pending').length; return '<option value="' + c.id + '"' + (c.id === S.comp.id ? ' selected' : '') + '>' + c.name + '（' + c.dept + '）' + (n ? '・' + n + ' 筆指定單' : '') + (c.verified !== true || !c.trained ? '・新人' : '') + '</option>'; }).join('') + '</select></label>' : '')
-    + '<details class="guide" open><summary>試玩一輪</summary><ol><li><b>用戶端</b>：選服務項目 → 填就診資訊 → 平台指派或自己選 → 付款</li><li><b>陪病員端</b>：在接單大廳搶單，或接受指定單</li><li><b>陪病員端</b>：到院 → 陪診 → 領藥 → 寫看診紀錄</li><li><b>用戶端</b>：看紀錄、評價，24 小時內可申訴</li><li>切換成<b>陳冠廷（新人）</b>：上課、測驗，再到後台核准</li></ol></details>'
+    + (S.role === 'comp' ? '<label for="comp-id">登入的陪診師帳號<select id="comp-id">' + S.companions.map(c => { const n = S.orders.filter(o => o.compId === c.id && o.status === 'pending').length; return '<option value="' + c.id + '"' + (c.id === S.comp.id ? ' selected' : '') + '>' + c.name + '（' + c.dept + '）' + (n ? '・' + n + ' 筆指定單' : '') + (c.verified !== true || !c.trained ? '・新人' : '') + '</option>'; }).join('') + '</select></label>' : '')
+    + '<details class="guide" open><summary>試玩一輪</summary><ol><li><b>用戶端</b>：選服務項目 → 填就診資訊 → 平台指派或自己選 → 付款</li><li><b>陪診師端</b>：在接單大廳搶單，或接受指定單</li><li><b>陪診師端</b>：到院 → 陪診 → 領藥 → 寫看診紀錄</li><li><b>用戶端</b>：看紀錄、評價，24 小時內可申訴</li><li>切換成<b>陳冠廷（新人）</b>：上課、測驗，再到後台核准</li></ol></details>'
     + '<p class="fine">這是展示用的互動原型。人物與病例皆為虛構，付款為模擬；操作紀錄只存在你自己的瀏覽器。</p>'
     + '<button class="resetbtn' + (resetArm ? ' arm' : '') + '" data-act="reset">' + (resetArm ? '再按一次確認重設' : '重設示範資料') + '</button></aside>';
 }
@@ -464,7 +464,7 @@ function sheet() {
   if (modal.type === 'pay') {
     const d = S.fam.draft, sum = draftRate(d) * PKG[d.pkg].hours;
     h = '<h3>選擇付款方式</h3><div class="paym">' + [['card', '信用卡 •••• 4242', '測試卡'], ['line', 'LINE Pay', ''], ['apple', 'Apple Pay', '']].map(([k, l, s]) => '<button data-act="payMethod" data-v="' + k + '" aria-pressed="' + (S.fam.pay === k) + '"><span>' + l + (s ? ' <small class="mut">' + s + '</small>' : '') + '</span></button>').join('') + '</div>'
-      + '<small class="mut xs">款項由平台代收，服務完成並評價後才撥給陪病員。陪病員接單前取消全額退款。這是模擬，不會實際扣款。</small><button class="btn primary block" data-act="pay">確認付款 ' + nt(sum) + '</button><button class="btn ghost block" data-act="closeModal">再想想</button>';
+      + '<small class="mut xs">款項由平台代收，服務完成並評價後才撥給陪診師。陪診師接單前取消全額退款。這是模擬，不會實際扣款。</small><button class="btn primary block" data-act="pay">確認付款 ' + nt(sum) + '</button><button class="btn ghost block" data-act="closeModal">再想想</button>';
   }
   if (modal.type === 'complain') {
     const cp = S.fam.cp;
@@ -528,7 +528,7 @@ const A = {
     const dr = S.fam.draft, self = dr.assign === 'self';
     const id = 'PB' + (S.seq++), st = self ? 'pending' : 'open';
     S.orders.push({ id, fam: 'me', pt: dr.pt, pkg: dr.pkg, hosp: dr.hosp, dept: dr.dept, date: dr.date, slot: dr.slot, hours: PKG[dr.pkg].hours, rate: draftRate(dr), assign: dr.assign, compId: self ? dr.compId : null, q: dr.q.trim(), pay: { card: '信用卡', line: 'LINE Pay', apple: 'Apple Pay' }[S.fam.pay], status: st, log: { [st]: clock() } });
-    modal = null; S.fam.tab = 'orders'; S.fam.stack = [{ name: 'order', id }]; toast(self ? '付款完成，已通知 ' + comp(dr.compId).name : '付款完成，平台正在媒合陪病員');
+    modal = null; S.fam.tab = 'orders'; S.fam.stack = [{ name: 'order', id }]; toast(self ? '付款完成，已通知 ' + comp(dr.compId).name : '付款完成，平台正在媒合陪診師');
   },
   openOrder: d => { S.role = 'family'; push('fam', { name: 'order', id: d.id }); S.fam.cancelArm = false; S.fam.rate = { n: 0, tags: [], text: '' }; },
   openRecord: d => { push('fam', { name: 'record', id: d.id }); },
@@ -581,7 +581,7 @@ const A = {
   ans: d => { S.comp.quiz[d.q] = +d.v; },
   submitExam: () => { const wrong = QUIZ.filter((q, i) => S.comp.quiz[i] !== q[2]).length; if (wrong) { toast('答錯 ' + wrong + ' 題，再想想看'); return; } comp(S.comp.id).trained = true; S.comp.stack = []; toast('測驗通過！' + (comp(S.comp.id).verified === true ? '可以開始接單' : '等待平台核准身分')); },
   approve: d => { comp(d.id).verified = true; toast(comp(d.id).name + ' 已核准'); },
-  reject: d => { comp(d.id).verified = 'rejected'; toast('已退回，請陪病員重新上傳'); },
+  reject: d => { comp(d.id).verified = 'rejected'; toast('已退回，請陪診師重新上傳'); },
   reset: () => { if (!resetArm) { resetArm = true; setTimeout(() => { if (resetArm) { resetArm = false; render(); } }, 3000); return; } resetArm = false; S = seed(); modal = null; toast('示範資料已重設'); }
 };
 

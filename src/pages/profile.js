@@ -1,4 +1,4 @@
-// 陪病員個人頁：介紹、服務方案、可預約時段、評價、右側預約欄
+// 陪診師個人頁：介紹、服務方案、可預約時段、評價、右側預約欄
 import { PACKAGES, SLOTS, NOT_INCLUDED, COMPANIONS } from '../data.js';
 import { icon, avatar, ratingLine, nt, esc, stars, comp, credit, reviewsOf, isFree, addDays, iso, parse, W, fd } from '../ui.js';
 import { S } from '../store.js';
@@ -7,7 +7,7 @@ import { miniCard } from './home.js';
 
 export function render({ params: [id], query: q }) {
   const c = comp(id);
-  if (!c) return '<section class="wrap sec"><div class="empty"><b>找不到這位陪病員</b><a class="btn ghost" href="#/companions">回到列表</a></div></section>';
+  if (!c) return '<section class="wrap sec"><div class="empty"><b>找不到這位陪診師</b><a class="btn ghost" href="#/companions">回到列表</a></div></section>';
   const rv = reviewsOf(c.id);
   const fav = S().favorites.includes(c.id);
   const pkg = PACKAGES[q.pkg] ? q.pkg : 'h3';
@@ -29,7 +29,7 @@ export function render({ params: [id], query: q }) {
     + '</div><p class="mut small">每項方案都不包含：' + NOT_INCLUDED.join('、') + '。超時以每 30 分鐘計，服務後補收。</p></section>'
     + '<section class="card" id="cal"><h2>可預約時段</h2>' + calendar(c, q) + '</section>'
     + '<section class="card" id="reviews"><h2>家屬評價</h2>' + reviewsBlock(c, rv) + '</section>'
-    + (similar.length ? '<section class="sec"><h2>相似專長的陪病員</h2><div class="grid3">' + similar.map(miniCard).join('') + '</div></section>' : '')
+    + (similar.length ? '<section class="sec"><h2>相似專長的陪診師</h2><div class="grid3">' + similar.map(miniCard).join('') + '</div></section>' : '')
     + '</div>';
 
   const side = '<aside class="pf-side"><div class="card sticky">'
@@ -38,10 +38,10 @@ export function render({ params: [id], query: q }) {
     + '<a class="btn primary block lg" href="#/book/' + c.id + '?pkg=' + pkg + (q.date ? '&date=' + q.date : '') + '">預約陪診</a>'
     + '<button class="btn ghost block" data-act="msg" data-id="' + c.id + '">' + icon('chat') + '傳訊息給 ' + c.name + '</button>'
     + '<button class="btn ghost block' + (fav ? ' faved' : '') + '" data-act="fav" data-id="' + c.id + '">' + icon('heart') + (fav ? '已收藏' : '加入收藏') + '</button>'
-    + '<ul class="assure"><li>' + icon('lock', 'xs') + '款項由平台代收，評價後才撥款</li><li>' + icon('refresh', 'xs') + '陪病員確認前可免費取消</li><li>' + icon('shield', 'xs') + '服務後 24 小時內可申訴</li></ul>'
+    + '<ul class="assure"><li>' + icon('lock', 'xs') + '款項由平台代收，評價後才撥款</li><li>' + icon('refresh', 'xs') + '陪診師確認前可免費取消</li><li>' + icon('shield', 'xs') + '服務後 24 小時內可申訴</li></ul>'
     + '</div></aside>';
 
-  return '<div class="wrap crumbs"><a href="#/companions">找陪病員</a> › ' + c.name + '</div><div class="wrap pf">' + main + side + '</div>';
+  return '<div class="wrap crumbs"><a href="#/companions">找陪診師</a> › ' + c.name + '</div><div class="wrap pf">' + main + side + '</div>';
 }
 
 function calendar(c, q) {
@@ -54,7 +54,7 @@ function calendar(c, q) {
     + Object.entries(SLOTS).map(([s, info]) => '<span class="rh">' + info.label + '<small>' + info.time + '</small></span>' + days.map(d => isFree(c, d, s, bookings)
       ? '<a class="slot free" href="#/book/' + c.id + '?date=' + d + '&slot=' + s + '&pkg=' + (q.pkg || 'h3') + '">可預約</a>'
       : '<span class="slot">—</span>').join('')).join('')
-    + '</div><p class="mut small">點選綠色時段直接預約。時間為看診開始時間，陪病員會提前 15 分鐘到醫院大廳。</p>';
+    + '</div><p class="mut small">點選綠色時段直接預約。時間為看診開始時間，陪診師會提前 15 分鐘到醫院大廳。</p>';
 }
 
 function reviewsBlock(c, rv) {

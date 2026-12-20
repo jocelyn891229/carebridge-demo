@@ -1,4 +1,4 @@
-// 成為陪病員：招募頁＋收入試算＋報名表
+// 成為陪診師：招募頁＋收入試算＋報名表
 import { COMMISSION } from '../data.js';
 import { icon, nt } from '../ui.js';
 import { toast } from '../main.js';
@@ -25,7 +25,7 @@ export function render() {
     + '<div class="card"><h3>行為守則</h3><ul class="ticks no"><li>不提供醫療判斷或建議，只轉述醫師說明</li><li>不代簽重大醫療同意書</li><li>不做換藥、抽痰等侵入性照護</li><li>不私下收款，所有交易透過平台</li></ul></div></div></section>'
     + '<section class="sec wrap narrow" id="apply"><div class="card">' + (applied
       ? '<div class="done-msg">' + icon('check', 'lg') + '<h2>報名已送出（示範）</h2><p class="mut">正式版會寄驗證信到你的學校信箱，審核通過後開放培訓課程。</p></div>'
-      : '<h2>報名成為陪病員</h2><form class="applyform" data-submit="apply"><div class="fgrid2">'
+      : '<h2>報名成為陪診師</h2><form class="applyform" data-submit="apply"><div class="fgrid2">'
       + '<label class="fl">姓名<input required name="name" placeholder="王小明"></label><label class="fl">學校信箱<input required type="email" name="email" placeholder="b10xxxxxx@xxx.edu.tw"></label>'
       + '<label class="fl">學校<input required name="school" placeholder="臺北醫學大學"></label><label class="fl">科系與年級<input required name="dept" placeholder="醫學系 四年級"></label>'
       + '<label class="fl">語言<input name="langs" placeholder="國語、台語"></label><label class="fl">希望時薪<input type="number" name="rate" min="700" max="1200" step="50" value="850"></label></div>'

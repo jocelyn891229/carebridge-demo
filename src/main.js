@@ -11,12 +11,12 @@ import * as become from './pages/become.js';
 
 // 網址用 # 路由（GitHub Pages 不支援伺服器端路由）
 // #/                    首頁
-// #/companions?...      找陪病員（可帶篩選條件）
-// #/c/c1                陪病員個人頁
+// #/companions?...      找陪診師（可帶篩選條件）
+// #/c/c1                陪診師個人頁
 // #/book/c1?date=&slot= 預約與付款
 // #/dashboard/overview  會員後台（overview|bookings|records|companions|wallet|settings）
 // #/booking/CB10241     單筆預約明細
-// #/become              成為陪病員
+// #/become              成為陪診師
 const ROUTES = [
   [/^$/, home],
   [/^companions$/, list],
@@ -50,7 +50,7 @@ function header(path) {
   const upcoming = S().bookings.filter(b => ['pending', 'accepted', 'reported'].includes(b.status)).length;
   const on = p => path.startsWith(p) ? ' class="on"' : '';
   return '<header class="topbar"><div class="wrap"><a class="brand" href="#/">Care<span>Bridge</span></a>'
-    + '<nav class="mainnav"><a href="#/companions"' + on('companions') + '>找陪病員</a><a href="#/#services">服務方案</a><a href="#/#how">如何運作</a><a href="#/become"' + on('become') + '>成為陪病員</a></nav>'
+    + '<nav class="mainnav"><a href="#/companions"' + on('companions') + '>找陪診師</a><a href="#/#services">服務方案</a><a href="#/#how">如何運作</a><a href="#/become"' + on('become') + '>成為陪診師</a></nav>'
     + '<div class="userbox"><a class="btn ghost sm" href="#/companions">' + icon('search') + '立即預約</a>'
     + '<a class="me" href="#/dashboard/overview" title="我的帳戶"><span class="av sm" style="--h:150">怡</span><span class="me-name">陳怡君</span>' + (upcoming ? '<span class="dot">' + upcoming + '</span>' : '') + '</a></div></div></header>';
 }
@@ -58,10 +58,10 @@ function header(path) {
 function footer() {
   return '<footer class="foot"><div class="wrap fgrid4">'
     + '<div><a class="brand" href="#/">Care<span>Bridge</span></a><p class="mut">讓醫學院學生陪爸媽看診。<br>看完診當天，收到一份看得懂的看診紀錄。</p></div>'
-    + '<div><b>家屬</b><a href="#/companions">找陪病員</a><a href="#/#services">服務方案與價格</a><a href="#/#faq">常見問題</a><a href="#/dashboard/overview">我的帳戶</a></div>'
-    + '<div><b>陪病員</b><a href="#/become">成為陪病員</a><a href="#/become">培訓與認證</a><a href="#/become">收入試算</a></div>'
+    + '<div><b>家屬</b><a href="#/companions">找陪診師</a><a href="#/#services">服務方案與價格</a><a href="#/#faq">常見問題</a><a href="#/dashboard/overview">我的帳戶</a></div>'
+    + '<div><b>陪診師</b><a href="#/become">成為陪診師</a><a href="#/become">培訓與認證</a><a href="#/become">收入試算</a></div>'
     + '<div><b>關於</b><a href="#/#how">服務範圍</a><a href="prototype/">手機 App 原型</a><button class="linkbtn" data-act="resetDemo">重設示範資料</button></div>'
-    + '</div><div class="wrap legal">這是展示用的互動 Demo。陪病員、家屬與評價皆為虛構，付款為模擬，不會實際扣款；操作紀錄只存在你自己的瀏覽器。陪病員只轉述醫師說明、協助記錄，不提供醫療判斷。</div></footer>';
+    + '</div><div class="wrap legal">這是展示用的互動 Demo。陪診師、家屬與評價皆為虛構，付款為模擬，不會實際扣款；操作紀錄只存在你自己的瀏覽器。陪診師只轉述醫師說明、協助記錄，不提供醫療判斷。</div></footer>';
 }
 
 let lastPath = null;

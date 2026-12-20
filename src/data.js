@@ -66,7 +66,7 @@ export const COMPANIONS = [
     slots: { 1: ['ev'], 2: ['ev'], 3: ['ev'], 4: ['ev'], 6: ['am', 'pm'] }, hue: 300 },
   { id: 'c10', name: '許哲維', school: '臺北醫學大學', dept: '醫學系', year: '三年級', rate: 750, rating: 0, reviews: 0, done: 0, onTime: 0, reply: '1 小時內', isNew: true,
     langs: ['國語', '英語'], specialties: ['家醫科', '眼科'], hospitals: ['北醫附醫', '三軍總醫院'], tags: ['新加入', '時段彈性'],
-    headline: '新加入的陪病員，時段最彈性',
+    headline: '新加入的陪診師，時段最彈性',
     bio: '剛通過平台培訓與測驗。課表比較彈性，平日上午、下午大多可以接。希望多陪長輩看診，也多了解長輩就醫的真實情況。',
     slots: { 1: ['am', 'pm'], 2: ['am', 'pm'], 3: ['am', 'pm'], 4: ['am', 'pm'], 5: ['am', 'pm'] }, hue: 180 },
 ];

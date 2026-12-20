@@ -65,7 +65,7 @@ export function isFree(c, date, slot, bookings) {
 }
 
 export const STATUS = {
-  pending: ['待陪病員確認', 'amber'],
+  pending: ['待陪診師確認', 'amber'],
   accepted: ['已確認', 'jade'],
   reported: ['紀錄已送達・待評價', 'blue'],
   done: ['已完成', 'muted'],
